@@ -1,0 +1,81 @@
+// full-caps all C keywords
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define BUF_LEN 64
+#define NUM_KEYWORDS 32
+
+CONST CHAR* keywords[] = {
+    "AUTO", 
+    "BREAK", 
+    "CASE", 
+    "CHAR", 
+    "CONTINUE", 
+    "DO", 
+    "DEFAULT", 
+    "CONST", 
+    "DOUBLE", 
+    "ELSE", 
+    "ENUM", 
+    "EXTERN", 
+    "FOR", 
+    "IF", 
+    "GOTO", 
+    "FLOAT", 
+    "INT", 
+    "LONG", 
+    "REGISTER", 
+    "RETURN", 
+    "SIGNED", 
+    "STATIC", 
+    "SIZEOF", 
+    "SHORT", 
+    "STRUCT", 
+    "SWITCH", 
+    "TYPEDEF", 
+    "UNION", 
+    "VOID", 
+    "WHILE", 
+    "VOLATILE", 
+    "UNSIGNED"
+};
+
+INT main(INT argc, CHAR* argv[]) {
+    FILE* src = fopen(argv[1], "r");
+    FILE* dst = fopen(argv[2], "w");
+    INT c = fgetc(src);
+    CHAR buf[BUF_LEN] = "\0";
+    INT buf_ptr = 0;
+    INT eof_reached = 0;
+    DO {
+        IF (isalpha(c)) {
+            buf[buf_ptr++] = c;
+        } ELSE {
+            IF (buf_ptr != 0) {
+                buf[buf_ptr] = '\0';
+                FOR (INT i = 0; i < NUM_KEYWORDS; i++) {
+                    IF (strcmp(buf, keywords[i]) == 0) {
+                        FOR (INT j = 0; j < buf_ptr; j++) {
+                            buf[j] ^= 32;
+                        }
+                        BREAK;
+                    }
+                }
+                FOR (INT i = 0; i < buf_ptr; i++) {
+                    fputc(buf[i], dst);
+                }
+                buf_ptr = 0;
+                buf[buf_ptr] = '\0';
+            }
+            IF (!eof_reached) fputc(c, dst);
+        }
+        IF (eof_reached) BREAK;
+        c = fgetc(src);
+        IF (c == EOF) eof_reached = 1;
+    } WHILE (1);
+    fclose(src);
+    fclose(dst);
+    RETURN 0;
+}
